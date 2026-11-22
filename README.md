@@ -1,59 +1,352 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay – Laravel 12 REST API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+FlipPlay adalah aplikasi REST API untuk mengelola data media berupa Anime, Manga, dan Drama serta koleksi media milik pengguna. Proyek ini dikembangkan menggunakan Laravel 12 dan MySQL.
 
-## About Laravel
+## 1. Teknologi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3
+- Laravel 12
+- MySQL
+- Laravel Sanctum
+- Postman
+- Composer
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 2. Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- CRUD data media (Create, Read, Update, Delete).
+- Pencarian media berdasarkan judul.
+- Filter media berdasarkan tipe dan genre.
+- Relasi Many-to-Many antara User dan Media.
+- Menampilkan koleksi media pengguna.
+- Menambahkan media ke koleksi pengguna.
+- Menghapus media dari koleksi pengguna.
+- Validasi input menggunakan Form Request.
+- Transformasi respons menggunakan API Resource.
+- Penanganan media duplikat dalam koleksi dengan HTTP 409.
 
-## Learning Laravel
+## 3. Instalasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Clone repository:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/muhammadtegar22/flipplay-modul4.git
+cd flipplay-modul4
+```
 
-## Laravel Sponsors
+Install dependency:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+```
 
-### Premium Partners
+Buat file konfigurasi:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+cp .env.example .env
+```
 
-## Contributing
+Untuk Windows PowerShell, gunakan:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+Copy-Item .env.example .env
+```
 
-## Code of Conduct
+Generate application key:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+Buat database MySQL dengan nama:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```text
+flipplay_modul4
+```
 
-## License
+Sesuaikan konfigurasi database di file `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=flipplay_modul4
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Jalankan migration dan seeder:
+
+```bash
+php artisan migrate --seed
+```
+
+Jalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Base URL API:
+
+```text
+http://127.0.0.1:8000/api
+```
+
+## 4. Struktur Database
+
+Proyek ini menggunakan tiga tabel utama:
+
+| Tabel | Fungsi |
+|---|---|
+| users | Menyimpan data pengguna |
+| media | Menyimpan data Anime, Manga, dan Drama |
+| media_user | Tabel pivot untuk relasi pengguna dan media |
+
+Relasi Many-to-Many:
+
+- Satu User dapat memiliki banyak Media.
+- Satu Media dapat dimiliki banyak User.
+- Relasi disimpan melalui tabel pivot `media_user`.
+
+## 5. Dokumentasi Endpoint API
+
+Base URL:
+
+```text
+http://127.0.0.1:8000/api
+```
+
+### A. Media
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/media` | Menampilkan seluruh media |
+| GET | `/media/{id}` | Menampilkan detail media |
+| POST | `/media` | Menambahkan media |
+| PATCH | `/media/{id}` | Memperbarui media |
+| DELETE | `/media/{id}` | Menghapus media |
+
+### B. Pencarian dan Filter Media
+
+Endpoint:
+
+```http
+GET /api/media?search=Frieren
+```
+
+Parameter yang tersedia:
+
+| Parameter | Fungsi |
+|---|---|
+| search | Mencari media berdasarkan judul |
+| type | Filter berdasarkan tipe media |
+| genre | Filter berdasarkan genre |
+
+Contoh:
+
+```http
+GET /api/media?type=Anime
+GET /api/media?genre=Fantasy
+GET /api/media?search=Frieren
+```
+
+Hasil daftar media menggunakan pagination.
+
+### C. Menambahkan Media
+
+Method: `POST`
+
+Endpoint:
+
+```http
+/api/media
+```
+
+Contoh JSON Body:
+
+```json
+{
+    "title": "Attack on Titan",
+    "type": "Anime",
+    "genre": "Action",
+    "release_year": 2013,
+    "description": "Kisah perjuangan manusia melawan Titan.",
+    "episodes": 25
+}
+```
+
+Respons berhasil: `201 Created`.
+
+### D. Memperbarui Media
+
+Method: `PATCH`
+
+Endpoint:
+
+```http
+/api/media/1
+```
+
+Contoh JSON Body:
+
+```json
+{
+    "title": "Frieren Beyond Journey's End",
+    "genre": "Fantasy"
+}
+```
+
+Respons berhasil: `200 OK`.
+
+### E. Menghapus Media
+
+Method: `DELETE`
+
+Endpoint:
+
+```http
+/api/media/1
+```
+
+Respons berhasil: `200 OK`.
+
+## 6. Dokumentasi Endpoint Koleksi Pengguna
+
+### A. Melihat Koleksi Pengguna
+
+Method: `GET`
+
+Endpoint:
+
+```http
+/api/users/{user}/collection
+```
+
+Contoh:
+
+```http
+GET /api/users/1/collection
+```
+
+Menampilkan informasi pengguna dan daftar media yang tersimpan dalam koleksinya.
+
+### B. Menambahkan Media ke Koleksi
+
+Method: `POST`
+
+Endpoint:
+
+```http
+/api/users/{user}/collection/{media}
+```
+
+Contoh:
+
+```http
+POST /api/users/1/collection/1
+```
+
+Respons berhasil: `201 Created`.
+
+Contoh respons:
+
+```json
+{
+    "message": "Media berhasil ditambahkan ke koleksi.",
+    "data": {
+        "id": 1,
+        "name": "Tegar",
+        "email": "tegar@example.com",
+        "media": [
+            {
+                "id": 1,
+                "title": "Frieren",
+                "type": "Anime",
+                "genre": "Fantasy"
+            }
+        ]
+    }
+}
+```
+
+Jika media sudah ada dalam koleksi pengguna, API mengembalikan:
+
+`409 Conflict`.
+
+### C. Menghapus Media dari Koleksi
+
+Method: `DELETE`
+
+Endpoint:
+
+```http
+/api/users/{user}/collection/{media}
+```
+
+Contoh:
+
+```http
+DELETE /api/users/1/collection/1
+```
+
+Menghapus hubungan media dengan pengguna dari tabel pivot `media_user`, bukan menghapus data media utama.
+
+Respons berhasil: `200 OK`.
+
+## 7. HTTP Status Code
+
+| Status | Keterangan |
+|---|---|
+| 200 | Request berhasil |
+| 201 | Data berhasil dibuat |
+| 404 | Data atau hubungan tidak ditemukan |
+| 409 | Media sudah ada dalam koleksi |
+| 422 | Validasi input gagal |
+
+## 8. Validasi Data
+
+Validasi dilakukan menggunakan:
+
+- `StoreMediaRequest` untuk proses penambahan media.
+- `UpdateMediaRequest` untuk proses pembaruan media.
+
+Validasi mencakup judul, tipe media, genre, tahun rilis, deskripsi, jumlah episode, dan volume.
+
+Contoh kasus validasi:
+
+- Judul wajib diisi.
+- Judul media tidak boleh duplikat.
+- Tipe media harus Anime, Manga, atau Drama.
+- Tahun rilis harus berupa bilangan bulat dalam rentang yang ditentukan.
+- Episode dan volume harus berupa bilangan bulat minimal 1 jika diisi.
+
+## 9. Pengujian API
+
+Pengujian dilakukan menggunakan Postman.
+
+Skenario pengujian meliputi:
+
+1. GET seluruh media.
+2. GET detail media.
+3. GET media dengan pencarian.
+4. POST menambahkan media.
+5. POST dengan judul kosong.
+6. POST dengan judul duplikat.
+7. PATCH memperbarui media.
+8. DELETE menghapus media.
+9. GET koleksi pengguna.
+10. POST menambahkan media ke koleksi.
+11. POST menambahkan media duplikat ke koleksi.
+12. DELETE media dari koleksi.
+13. GET detail media dengan relasi users.
+
+## 10. Repository
+
+GitHub:
+
+https://github.com/muhammadtegar22/flipplay-modul4
+
+---
+
+**FlipPlay – Laravel 12 REST API**  
+Proyek Pemrograman Web – Modul 4
