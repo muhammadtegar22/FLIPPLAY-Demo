@@ -43,6 +43,19 @@ class UpdateMediaRequest extends FormRequest
             'description' => ['sometimes', 'nullable', 'string'],
             'episodes' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'volumes' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'file_path' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'Judul media wajib diisi.',
+            'title.unique' => 'Judul media sudah terdaftar.',
+            'type.in' => 'Jenis media harus Anime, Manga, atau Drama.',
+            'file_path.image' => 'File cover harus berupa gambar.',
+            'file_path.mimes' => 'Format gambar harus jpg, jpeg, png, atau webp.',
+            'file_path.max' => 'Ukuran gambar maksimal 10 MB.',
         ];
     }
 }

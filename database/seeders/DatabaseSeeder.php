@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $this->call(CreatorSeeder::class);
+
         // Membuat data media
         Media::updateOrCreate(
             ['title' => 'Frieren'],

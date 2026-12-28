@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — FlipPlay</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
+    <main class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
+        <div class="mb-6 text-center">
+            <a href="index.html" class="text-2xl font-extrabold text-indigo-400">FlipPlay</a>
+            <h1 class="text-xl font-bold text-white mt-2">Masuk ke Akun</h1>
+            <p class="text-xs text-slate-400 mt-1">Gunakan akun user atau creator untuk mengakses fitur</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-300 mb-1">Email</label>
+                <input id="email" name="email" type="email" required placeholder="tegar@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-email" class="text-xs text-rose-400 mt-1"></p>
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-300 mb-1">Password</label>
+                <input id="password" name="password" type="password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-password" class="text-xs text-rose-400 mt-1"></p>
+            </div>
+
+            <p id="login-error" class="text-xs text-rose-400"></p>
+
+            <button id="login-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition disabled:opacity-50">
+                Login
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-xs text-slate-400">
+            Belum punya akun? <a href="register.html" class="text-indigo-400 hover:underline">Daftar di sini</a>
+        </p>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.querySelector('#login-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const btn = document.querySelector('#login-btn');
+            const errorEl = document.querySelector('#login-error');
+
+            clearFieldErrors(form);
+            errorEl.textContent = '';
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            const email = form.email.value.trim();
+            const password = form.password.value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    if (response.status === 422 && result.errors) {
+                        showFieldErrors(form, result.errors);
+                    } else {
+                        errorEl.textContent = result.message || 'Login gagal.';
+                    }
+                    return;
+                }
+
+                localStorage.setItem('token', result.token);
+                localStorage.setItem('userRole', result.user.role);
+                localStorage.setItem('userData', JSON.stringify(result.user));
+
+                window.location.href = 'index.html';
+            } catch (error) {
+                errorEl.textContent = 'Gagal terhubung ke server API.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Login';
+            }
+        });
+    </script>
+</body>
+</html>

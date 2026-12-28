@@ -35,6 +35,7 @@ class StoreMediaRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'episodes' => ['nullable', 'integer', 'min:1'],
             'volumes' => ['nullable', 'integer', 'min:1'],
+            'file_path' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }
 
@@ -47,6 +48,9 @@ class StoreMediaRequest extends FormRequest
             'type.in' => 'Jenis media harus Anime, Manga, atau Drama.',
             'genre.required' => 'Genre media wajib diisi.',
             'release_year.required' => 'Tahun rilis wajib diisi.',
+            'file_path.image' => 'File cover harus berupa gambar.',
+            'file_path.mimes' => 'Format gambar harus jpg, jpeg, png, atau webp.',
+            'file_path.max' => 'Ukuran gambar maksimal 10 MB.',
         ];
     }
 }

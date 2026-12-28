@@ -15,6 +15,7 @@ class Media extends Model
         'description',
         'episodes',
         'volumes',
+        'file_path',
     ];
 
     public function users(): BelongsToMany

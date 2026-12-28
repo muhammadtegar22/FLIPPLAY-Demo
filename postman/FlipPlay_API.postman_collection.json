@@ -1,0 +1,345 @@
+{
+	"info": {
+		"_postman_id": "a7f1c2d0-4e3a-4b88-9a21-flipplay2026",
+		"name": "FlipPlay API (Modul 4-6)",
+		"description": "Koleksi pengujian REST API FlipPlay mencakup Autentikasi JWT, Public Media, User Collection, Creator Studio (RBAC + File Upload), dan Error Testing.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Auth",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"User Baru\",\n    \"email\": \"userbaru@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"tegar@example.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Creator",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"creator@flipplay.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Get Current User (Me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "me"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Public Media",
+			"item": [
+				{
+					"name": "Get All Media",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/media",
+							"host": ["{{base_url}}"],
+							"path": ["media"]
+						}
+					}
+				},
+				{
+					"name": "Search & Filter Media",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/media?search=Frieren&type=Anime",
+							"host": ["{{base_url}}"],
+							"path": ["media"],
+							"query": [
+								{ "key": "search", "value": "Frieren" },
+								{ "key": "type", "value": "Anime" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Media Detail",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/media/1",
+							"host": ["{{base_url}}"],
+							"path": ["media", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. User Collection (Protected)",
+			"item": [
+				{
+					"name": "Get User Collection",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/users/1/collection",
+							"host": ["{{base_url}}"],
+							"path": ["users", "1", "collection"]
+						}
+					}
+				},
+				{
+					"name": "Add Media to Collection",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/users/1/collection/1",
+							"host": ["{{base_url}}"],
+							"path": ["users", "1", "collection", "1"]
+						}
+					}
+				},
+				{
+					"name": "Remove Media from Collection",
+					"request": {
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/users/1/collection/1",
+							"host": ["{{base_url}}"],
+							"path": ["users", "1", "collection", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Creator Studio (Creator Only)",
+			"item": [
+				{
+					"name": "Create Media (with File Upload)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "title", "value": "Solo Leveling", "type": "text" },
+								{ "key": "type", "value": "Anime", "type": "text" },
+								{ "key": "genre", "value": "Action, Fantasy", "type": "text" },
+								{ "key": "release_year", "value": "2024", "type": "text" },
+								{ "key": "episodes", "value": "12", "type": "text" },
+								{ "key": "description", "value": "Hunter terlemah yang bangkit menjadi yang terkuat.", "type": "text" },
+								{ "key": "file_path", "type": "file", "src": "" }
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/media",
+							"host": ["{{base_url}}"],
+							"path": ["media"]
+						}
+					}
+				},
+				{
+					"name": "Update Media (PATCH Spoofing + File)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "_method", "value": "PATCH", "type": "text" },
+								{ "key": "title", "value": "Solo Leveling Season 2", "type": "text" },
+								{ "key": "genre", "value": "Action", "type": "text" },
+								{ "key": "file_path", "type": "file", "src": "" }
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/media/1",
+							"host": ["{{base_url}}"],
+							"path": ["media", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Media",
+					"request": {
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/media/1",
+							"host": ["{{base_url}}"],
+							"path": ["media", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Error Testing",
+			"item": [
+				{
+					"name": "401 Unauthenticated (Me Without Token)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "me"]
+						}
+					}
+				},
+				{
+					"name": "403 Forbidden (User Create Media)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Test Forbidden\",\n    \"type\": \"Anime\",\n    \"genre\": \"Action\",\n    \"release_year\": 2024\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/media",
+							"host": ["{{base_url}}"],
+							"path": ["media"]
+						}
+					}
+				},
+				{
+					"name": "422 Validation Error (Empty Title)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"\",\n    \"type\": \"Invalid\",\n    \"genre\": \"\",\n    \"release_year\": 1800\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/media",
+							"host": ["{{base_url}}"],
+							"path": ["media"]
+						}
+					}
+				},
+				{
+					"name": "404 Not Found (Invalid Media ID)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/media/99999",
+							"host": ["{{base_url}}"],
+							"path": ["media", "99999"]
+						}
+					}
+				}
+			]
+		}
+	]
+}

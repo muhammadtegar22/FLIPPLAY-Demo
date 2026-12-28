@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -41,7 +42,13 @@ class MediaController extends Controller
     // POST: Menambahkan media baru
     public function store(StoreMediaRequest $request)
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')->store('media', 'public');
+        }
+
+        $media = Media::create($data);
 
         return (new MediaResource($media))
             ->response()
@@ -53,7 +60,18 @@ class MediaController extends Controller
         UpdateMediaRequest $request,
         Media $media
     ) {
-        $media->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+                Storage::disk('public')->delete($media->file_path);
+            }
+            $data['file_path'] = $request->file('file_path')->store('media', 'public');
+        } else {
+            unset($data['file_path']);
+        }
+
+        $media->update($data);
 
         $media->refresh();
 
@@ -64,6 +82,10 @@ class MediaController extends Controller
     // DELETE: Menghapus media
     public function destroy(Media $media)
     {
+        if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+            Storage::disk('public')->delete($media->file_path);
+        }
+
         $media->delete();
 
         return response()->json([

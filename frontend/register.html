@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — FlipPlay</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
+    <main class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
+        <div class="mb-6 text-center">
+            <a href="index.html" class="text-2xl font-extrabold text-indigo-400">FlipPlay</a>
+            <h1 class="text-xl font-bold text-white mt-2">Buat Akun Baru</h1>
+            <p class="text-xs text-slate-400 mt-1">Akun baru otomatis terdaftar sebagai role user</p>
+        </div>
+
+        <form id="register-form" class="space-y-4">
+            <div>
+                <label for="name" class="block text-sm font-medium text-slate-300 mb-1">Nama Lengkap</label>
+                <input id="name" name="name" type="text" required placeholder="Nama kamu" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-name" class="text-xs text-rose-400 mt-1"></p>
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-300 mb-1">Email</label>
+                <input id="email" name="email" type="email" required placeholder="nama@email.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-email" class="text-xs text-rose-400 mt-1"></p>
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-300 mb-1">Password</label>
+                <input id="password" name="password" type="password" required placeholder="Minimal 6 karakter" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-password" class="text-xs text-rose-400 mt-1"></p>
+            </div>
+
+            <p id="register-feedback" class="text-xs text-rose-400"></p>
+
+            <button id="register-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition disabled:opacity-50">
+                Daftar
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-xs text-slate-400">
+            Sudah punya akun? <a href="login.html" class="text-indigo-400 hover:underline">Login di sini</a>
+        </p>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.querySelector('#register-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const btn = document.querySelector('#register-btn');
+            const feedbackEl = document.querySelector('#register-feedback');
+
+            clearFieldErrors(form);
+            feedbackEl.textContent = '';
+            btn.disabled = true;
+            btn.textContent = 'Mendaftar...';
+
+            const payload = {
+                name: form.name.value.trim(),
+                email: form.email.value.trim(),
+                password: form.password.value,
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    if (response.status === 422 && result.errors) {
+                        showFieldErrors(form, result.errors);
+                    } else {
+                        feedbackEl.textContent = result.message || 'Registrasi gagal.';
+                    }
+                    return;
+                }
+
+                alert('Registrasi berhasil! Silakan login.');
+                window.location.href = 'login.html';
+            } catch (error) {
+                feedbackEl.textContent = 'Gagal terhubung ke server API.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Daftar';
+            }
+        });
+    </script>
+</body>
+</html>
