@@ -25,6 +25,11 @@
 			"key": "token",
 			"value": "",
 			"type": "string"
+		},
+		{
+			"key": "share_token",
+			"value": "",
+			"type": "string"
 		}
 	],
 	"item": [
