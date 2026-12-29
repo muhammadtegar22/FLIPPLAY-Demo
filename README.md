@@ -143,9 +143,22 @@ Base URL: `http://127.0.0.1:8000/api`
 | `GET` | `/users/{user}/collection` | Ya (Bearer) | User, Creator | Menampilkan koleksi media milik pengguna |
 | `POST` | `/users/{user}/collection/{media}` | Ya (Bearer) | User, Creator | Menambahkan media ke koleksi pengguna (`409` jika duplikat) |
 | `DELETE` | `/users/{user}/collection/{media}` | Ya (Bearer) | User, Creator | Menghapus media dari koleksi pengguna |
+| `POST` | `/share-links` | Ya (Bearer) | User, Creator | Membuat tautan berbagi media (token acak 32 karakter, berlaku 24 jam) |
+| `GET` | `/share-links` | Ya (Bearer) | User, Creator | Menampilkan daftar tautan berbagi milik pengguna aktif |
+| `GET` | `/share-links/{token}` | Tidak | Public | Membuka tautan publik (hanya mengembalikan data media; `404`/`410` jika tidak valid/dicabut/kedaluwarsa) |
+| `PATCH` | `/share-links/{id}/revoke` | Ya (Bearer) | User, Creator (Pemilik) | Mencabut tautan milik sendiri (`403` jika bukan pemilik) |
 
 ---
 
-## 7. Pengujian API (Postman)
+## 7. Fitur UAP Development Challenge — Tautan Berbagi Media (`Share Links`)
 
-File Postman Collection tersedia di [`postman/FlipPlay_API.postman_collection.json`](postman/FlipPlay_API.postman_collection.json). Import file tersebut ke Postman untuk menguji seluruh endpoint (happy path maupun error testing `401`, `403`, `404`, `422`).
+Fitur ini memungkinkan pengguna yang sudah login untuk membuat tautan berbagi sementara untuk sebuah media dan membagikannya secara publik:
+- **Pembuatan Tautan (`POST /api/share-links`)**: Menghasilkan token acak 32 karakter (minimal 20 karakter) dengan masa berlaku **24 jam** yang ditentukan oleh backend. Satu media dapat memiliki lebih dari satu tautan.
+- **Daftar & Cabut Tautan (`GET /api/share-links`, `PATCH /api/share-links/{id}/revoke`)**: Pengguna hanya dapat melihat dan mencabut tautan miliknya sendiri (`403 Forbidden` jika mencoba mencabut tautan pengguna lain).
+- **Tampilan Publik (`frontend/share.html?token=...` & `GET /api/share-links/{token}`)**: Dapat dibuka tanpa login dan hanya menampilkan data media (judul, jenis, cover, dll.) tanpa identitas pembuat tautan. Tautan yang dicabut, kedaluwarsa, atau tidak ditemukan ditolak dengan status `410` / `404` tanpa menampilkan data media.
+
+---
+
+## 8. Pengujian API (Postman)
+
+File Postman Collection tersedia di [`postman/FlipPlay_API.postman_collection.json`](postman/FlipPlay_API.postman_collection.json). Import file tersebut ke Postman untuk menguji seluruh endpoint (termasuk folder **6. Share Links (UAP Challenge)** untuk skenario berhasil, token tidak ditemukan `404`, dicabut/kedaluwarsa `410`, akses milik orang lain `403`, dan tanpa token `401`). Untuk menguji skenario kedaluwarsa, kolom `expires_at` pada tabel `share_links` dapat diubah langsung di database ke waktu lampau.

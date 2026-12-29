@@ -54,11 +54,14 @@ async function getMedia(page = 1) {
                         <p class="text-xs text-amber-300 mb-2">${escapeHTML(media.genre)}</p>
                         <p class="text-sm text-slate-300 line-clamp-3">${escapeHTML(media.description || 'Tidak ada deskripsi.')}</p>
                     </div>
-                    <div class="pt-2 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400">
+                    <div class="pt-2 border-t border-slate-700/70 flex items-center justify-between gap-2 text-xs text-slate-400">
                         <span>${media.episodes ? `${escapeHTML(media.episodes)} Eps` : media.volumes ? `${escapeHTML(media.volumes)} Vol` : '-'}</span>
                         ${isLoggedIn
-                            ? `<button onclick="addToCollection(${Number(media.id)})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition">+ Koleksi</button>`
-                            : `<span class="text-slate-500">Login untuk koleksi</span>`
+                            ? `<div class="flex items-center gap-1.5">
+                                <button onclick="createShareLink(${Number(media.id)})" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">Bagikan</button>
+                                <button onclick="addToCollection(${Number(media.id)})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition">+ Koleksi</button>
+                               </div>`
+                            : `<span class="text-slate-500">Login untuk aksi</span>`
                         }
                     </div>
                 </div>
@@ -192,11 +195,124 @@ async function showMyCollection() {
     }
 }
 
+function buildPublicShareUrl(token) {
+    const basePath = window.location.pathname.replace(/[^/]*$/, '');
+    return `${window.location.origin}${basePath}share.html?token=${encodeURIComponent(token)}`;
+}
+
+async function copyShareUrl(url) {
+    try {
+        await navigator.clipboard.writeText(url);
+        alert('Tautan berhasil disalin ke clipboard!');
+    } catch {
+        prompt('Salin tautan berikut:', url);
+    }
+}
+
+async function createShareLink(mediaId) {
+    try {
+        const result = await apiFetch('/share-links', {
+            method: 'POST',
+            body: JSON.stringify({ media_id: mediaId }),
+        });
+
+        const token = result.data?.token;
+        const shareUrl = buildPublicShareUrl(token);
+
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            alert(`Tautan berbagi berhasil dibuat (berlaku 24 jam) & disalin ke clipboard:\n${shareUrl}`);
+        } catch {
+            prompt('Tautan berbagi berhasil dibuat (berlaku 24 jam). Salin tautan:', shareUrl);
+        }
+    } catch (error) {
+        alert(error.message || 'Gagal membuat tautan berbagi.');
+    }
+}
+
+async function revokeShareLink(linkId) {
+    if (!confirm('Cabut tautan ini? Tautan yang dicabut tidak dapat dibuka lagi.')) return;
+
+    try {
+        const result = await apiFetch(`/share-links/${linkId}/revoke`, {
+            method: 'PATCH',
+        });
+        alert(result.message || 'Tautan berhasil dicabut.');
+        showMyShareLinks();
+    } catch (error) {
+        alert(error.message || 'Gagal mencabut tautan.');
+    }
+}
+
+async function showMyShareLinks() {
+    const listEl = document.querySelector('#media-list');
+    const statusEl = document.querySelector('#status-message');
+    const paginationEl = document.querySelector('#pagination');
+    const sectionTitleEl = document.querySelector('#section-title');
+
+    sectionTitleEl.textContent = 'Daftar Tautan Berbagi Saya';
+    statusEl.textContent = 'Memuat daftar tautan...';
+    statusEl.className = 'text-sm text-indigo-300 mb-4';
+    listEl.innerHTML = '';
+    paginationEl.innerHTML = '';
+
+    try {
+        const result = await apiFetch('/share-links');
+        statusEl.textContent = '';
+
+        const links = result.data || [];
+        if (links.length === 0) {
+            listEl.innerHTML = '<p class="text-slate-400 col-span-full text-center py-8">Belum ada tautan yang dibuat.</p>';
+            return;
+        }
+
+        listEl.innerHTML = links.map((link) => {
+            const shareUrl = buildPublicShareUrl(link.token);
+            const badgeClass = link.status === 'active'
+                ? 'bg-emerald-500/20 text-emerald-300'
+                : link.status === 'revoked'
+                    ? 'bg-rose-500/20 text-rose-300'
+                    : 'bg-amber-500/20 text-amber-300';
+            const statusLabel = link.status === 'active'
+                ? 'Aktif'
+                : link.status === 'revoked'
+                    ? 'Dicabut'
+                    : 'Kedaluwarsa';
+
+            return `
+                <article class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col justify-between gap-3 shadow-lg">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded ${badgeClass}">${statusLabel}</span>
+                            <span class="text-[11px] text-slate-400">${escapeHTML(link.media?.type || '')}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">${escapeHTML(link.media?.title || 'Media')}</h3>
+                        <p class="text-xs text-slate-400 break-all">Token: <code class="text-indigo-300">${escapeHTML(link.token)}</code></p>
+                        <p class="text-[11px] text-slate-400">Kedaluwarsa: ${escapeHTML(new Date(link.expires_at).toLocaleString('id-ID'))}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-700/70 flex flex-wrap gap-2 text-xs">
+                        <a href="${escapeHTML(shareUrl)}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition">Buka</a>
+                        <button onclick="copyShareUrl('${escapeHTML(shareUrl)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">Salin</button>
+                        ${link.status === 'active'
+                            ? `<button onclick="revokeShareLink(${Number(link.id)})" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium transition">Cabut</button>`
+                            : ''
+                        }
+                    </div>
+                </article>
+            `;
+        }).join('');
+    } catch (error) {
+        statusEl.textContent = `Gagal memuat tautan: ${error.message}`;
+        statusEl.className = 'text-sm text-rose-400 mb-4';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.querySelector('#search-input');
     const typeFilter = document.querySelector('#type-filter');
     const genreFilter = document.querySelector('#genre-filter');
     const collectionBtn = document.querySelector('#nav-collection-btn');
+    const linksBtn = document.querySelector('#nav-links-btn');
     const catalogBtn = document.querySelector('#nav-catalog-btn');
 
     let searchTimeout;
@@ -229,6 +345,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (collectionBtn) {
         collectionBtn.addEventListener('click', showMyCollection);
+    }
+
+    if (linksBtn) {
+        linksBtn.addEventListener('click', showMyShareLinks);
     }
 
     if (catalogBtn) {

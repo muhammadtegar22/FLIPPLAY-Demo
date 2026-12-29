@@ -19,12 +19,14 @@ function renderNavigation() {
     const logoutBtn = document.querySelector('#nav-logout');
     const userBadge = document.querySelector('#nav-user-badge');
     const collectionBtn = document.querySelector('#nav-collection-btn');
+    const linksBtn = document.querySelector('#nav-links-btn');
 
     if (token && user) {
         if (loginLink) loginLink.classList.add('hidden');
         if (registerLink) registerLink.classList.add('hidden');
         if (logoutBtn) logoutBtn.classList.remove('hidden');
         if (collectionBtn) collectionBtn.classList.remove('hidden');
+        if (linksBtn) linksBtn.classList.remove('hidden');
         if (userBadge) {
             userBadge.textContent = `${user.name} (${role})`;
             userBadge.classList.remove('hidden');
@@ -43,6 +45,7 @@ function renderNavigation() {
         if (registerLink) registerLink.classList.remove('hidden');
         if (logoutBtn) logoutBtn.classList.add('hidden');
         if (collectionBtn) collectionBtn.classList.add('hidden');
+        if (linksBtn) linksBtn.classList.add('hidden');
         if (userBadge) userBadge.classList.add('hidden');
         if (creatorMenu) creatorMenu.classList.add('hidden');
     }

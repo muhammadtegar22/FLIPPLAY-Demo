@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\ShareLinkController;
 use App\Http\Controllers\Api\UserCollectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,16 +17,23 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// Public media routes
+// Public media & share link routes
 Route::apiResource('media', MediaController::class)
     ->only(['index', 'show'])
     ->parameters(['media' => 'media']);
+
+Route::get('/share-links/{token}', [ShareLinkController::class, 'show']);
 
 // Protected routes (authenticated users: user & creator)
 Route::middleware('auth:api')->group(function () {
     Route::get('/users/{user}/collection', [UserCollectionController::class, 'show']);
     Route::post('/users/{user}/collection/{media}', [UserCollectionController::class, 'store']);
     Route::delete('/users/{user}/collection/{media}', [UserCollectionController::class, 'destroy']);
+
+    // Share link management (authenticated user)
+    Route::get('/share-links', [ShareLinkController::class, 'index']);
+    Route::post('/share-links', [ShareLinkController::class, 'store']);
+    Route::patch('/share-links/{shareLink}/revoke', [ShareLinkController::class, 'revoke']);
 
     // Creator Studio routes (role: creator only)
     Route::middleware('role:creator')->group(function () {

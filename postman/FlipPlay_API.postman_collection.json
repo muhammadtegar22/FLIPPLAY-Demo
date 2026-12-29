@@ -340,6 +340,112 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "6. Share Links (UAP Challenge)",
+			"item": [
+				{
+					"name": "Create Share Link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"media_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/share-links",
+							"host": ["{{base_url}}"],
+							"path": ["share-links"]
+						}
+					}
+				},
+				{
+					"name": "List My Share Links",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/share-links",
+							"host": ["{{base_url}}"],
+							"path": ["share-links"]
+						}
+					}
+				},
+				{
+					"name": "Open Share Link (Public - No Auth)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/share-links/{{share_token}}",
+							"host": ["{{base_url}}"],
+							"path": ["share-links", "{{share_token}}"]
+						}
+					}
+				},
+				{
+					"name": "Revoke Share Link",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/share-links/1/revoke",
+							"host": ["{{base_url}}"],
+							"path": ["share-links", "1", "revoke"]
+						}
+					}
+				},
+				{
+					"name": "Error: Create Share Link Without Auth (401)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"media_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/share-links",
+							"host": ["{{base_url}}"],
+							"path": ["share-links"]
+						}
+					}
+				},
+				{
+					"name": "Error: Open Not Found Share Link (404)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/share-links/token-tidak-valid-1234567890",
+							"host": ["{{base_url}}"],
+							"path": ["share-links", "token-tidak-valid-1234567890"]
+						}
+					}
+				},
+				{
+					"name": "Error: Revoke Another User Link (403)",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/share-links/1/revoke",
+							"host": ["{{base_url}}"],
+							"path": ["share-links", "1", "revoke"]
+						}
+					}
+				}
+			]
 		}
 	]
 }
